@@ -1,0 +1,298 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1U8w3n0NQC9q8rFnhnvxZuztwsKHz-in_YRNrQ8p9occ",
+          "mode": "list",
+          "cachedResultName": "Facebook Automation Topics",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1U8w3n0NQC9q8rFnhnvxZuztwsKHz-in_YRNrQ8p9occ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1U8w3n0NQC9q8rFnhnvxZuztwsKHz-in_YRNrQ8p9occ/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e19506bf-c0c5-483f-9e09-43ae0b12ce6c",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "bbTvB13naJQyIfht",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an expert Facebook Social Media Strategist and Copywriter. Write a high-converting, SEO-optimized Facebook post based on the given topic.\n\nRules:\n- Start with a strong, scroll-stopping hook in the first line.\n- Keep paragraphs short (1-2 sentences max) with clear line breaks for easy mobile reading.\n- Use simple, clear, and engaging language—avoid corporate jargon or fluff.\n- Naturally weave relevant keywords into the text for Facebook SEO.\n- Use a maximum of 2-3 relevant emojis strategically (do not overuse).\n- End with a subtle call-to-action (CTA) to encourage comments or shares.\n- Include exactly 5 targeted, high-reach hashtags at the very bottom.\n- Output ONLY the final caption and hashtags—no introductory or concluding remarks."
+            },
+            {
+              "content": "=Topic: {{ $json.Topic }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "95523566-de7e-4ce0-bd06-bd205797bc8e",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-image-2",
+          "mode": "list",
+          "cachedResultName": "GPT-IMAGE-2"
+        },
+        "prompt": "=Create a modern, minimalist, scroll-stopping visual representing the concept of: {{ $('Google Sheets Trigger').item.json.Topic }}\n\nStyle & Composition:\n- Clean, sleek, high-end editorial photography or 3D studio render style with balanced lighting and depth.\n- Strong central focal point designed for high click-through rate (CTR) on social media feeds.\n- Strictly visual storytelling only—purely graphical elements with zero text, letters, numbers, logos, or watermarks anywhere in the frame.\n- Crisp 4K resolution, natural color palette, uncluttered background.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        0
+      ],
+      "id": "bbbfbf09-a79a-4b9f-a61e-441b124cb886",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v27.0/61597417531124/photos",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $('Message a model').item.json.output[0].content[0].text }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "source",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        0
+      ],
+      "id": "c5926e00-56c6-47b3-9ff2-573d551479e7",
+      "name": "HTTP Request",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "dDmC3Nt1Q5At0XWV",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1U8w3n0NQC9q8rFnhnvxZuztwsKHz-in_YRNrQ8p9occ",
+          "mode": "list",
+          "cachedResultName": "Facebook Automation Topics",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1U8w3n0NQC9q8rFnhnvxZuztwsKHz-in_YRNrQ8p9occ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1U8w3n0NQC9q8rFnhnvxZuztwsKHz-in_YRNrQ8p9occ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Published",
+            "Id": "={{ $json.id }}",
+            "Post": "={{ $json.post_id }}",
+            "Topic": "={{ $('Google Sheets Trigger').item.json.Topic }}"
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post",
+              "displayName": "Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "e678a7ae-1809-40b2-ad94-291a398d5d2a",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HfY7wX4fxMY1MNXD",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22a36a6c949cae4902b00e6df6e83549ffaf3f32e33587b4cfaa0b178557f06d"
+  }
+}
